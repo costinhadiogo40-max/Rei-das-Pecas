@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rei das Pecas | Loja Automotiva</title>
+
+    <style>
+        /* Estiliza??o Geral */
+        body { margin:0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f4f4f4; color: #333; }
+        
+        /* Cabe?alho */
+        header { 
+            background:#111; 
+            color:white; 
+            display:flex; 
+            justify-content:space-between; 
+            align-items:center; 
+            padding:15px 30px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .logo-container { font-weight: 900; font-size: 26px; color: #ffcc00; letter-spacing: 1px; }
+        .search-box input { 
+            padding:10px; 
+            width:300px; 
+            border-radius: 20px; 
+            border: none; 
+            outline: none;
+        }
+        .cart { cursor:pointer; background: #ffcc00; color: #111; padding: 8px 15px; border-radius: 20px; font-weight: bold; transition: 0.3s; }
+        .cart:hover { background: #fff; }
+
+        /* Navega??o */
+        nav { background:#222; padding:12px; text-align:center; }
+        nav a { color:white; margin:0 20px; text-decoration:none; font-weight: 500; font-size: 14px; text-transform: uppercase; transition: 0.3s; }
+        nav a:hover { color: #ffcc00; }
+
+        /* Container de Produtos */
+        .container { padding:40px 20px; max-width: 1200px; margin: auto; }
+        .products { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:30px; }
+        
+        /* Card do Produto */
+        .product { 
+            background:white; 
+            padding:20px; 
+            border-radius:12px; 
+            text-align:center; 
+            transition: all 0.3s ease; 
+            border: 1px solid #ddd;
+        }
+        .product:hover { transform: translateY(-10px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .product img { width:100%; height:180px; object-fit:contain; border-radius: 8px; margin-bottom: 15px; background: #f9f9f9; padding: 8px; box-sizing: border-box; }
+        .product h3 { margin: 10px 0; font-size: 18px; color: #222; }
+        .product p { color: #777; font-size: 13px; margin-bottom: 10px; }
+        .price { color: #28a745; font-size: 22px; font-weight:bold; display: block; margin-bottom: 15px; }
+        
+        button.add-btn { 
+            background:#111; 
+            color: white;
+            border:none; 
+            padding:12px; 
+            cursor:pointer; 
+            font-weight: bold; 
+            border-radius: 6px; 
+            width: 100%; 
+            transition: 0.3s;
+        }
+        button.add-btn:hover { background: #ffcc00; color: #111; }
+
+        /* Carrinho Lateral */
+        .cart-popup {
+            position:fixed; right:0; top:0; width:350px; height:100%;
+            background:white; box-shadow:-5px 0 15px rgba(0,0,0,0.2);
+            padding:25px; overflow:auto; display:none; z-index: 2000;
+        }
+        .cart-popup h3 { border-bottom: 2px solid #ffcc00; padding-bottom: 10px; }
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid #eee; }
+        .checkout { background:#28a745; color:white; width:100%; padding: 15px; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+        .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; float: right; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo-container">REI DAS PECAS</div>
+    <div class="search-box">
+        <input type="text" id="search" placeholder="Procure por pecas, marcas..." onkeyup="searchProducts()">
+    </div>
+    <div class="cart" onclick="toggleCart()">
+        ?? Itens: <span id="cart-count">0</span>
+    </div>
+</header>
+
+<nav>
+
+
+    <a href="#" onclick="filterCategory('all')">Todos</a>
+    <a href="#" onclick="filterCategory('Motor')">Motor</a>
+    <a href="#" onclick="filterCategory('Freios')">Freios</a>
+    <a href="#" onclick="filterCategory('Eletrica')">Eletrica</a>
+	<a href="#" onclick="filterCategory('Videos')">Video</a>
+</nav>
+
+<div class="container">
+    <div class="products" id="products"></div>
+</div>
+
+<div class="cart-popup" id="cartPopup">
+    <button class="close-btn" onclick="toggleCart()">?</button>
+    <h3>Meu Carrinho</h3>
+    <div id="cart-items"></div>
+    <div style="margin-top: 20px;">
+        <strong>Total: <span id="total" style="color: #28a745; font-size: 20px;">0?</span></strong>
+    </div>
+    <button class="checkout" onclick="checkout()">Finalizar Compra</button>
+</div>
+<style type="text/css">
+<!--
+.hero {background: url('https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=1200&q=80') center/cover; height: 400px; display: flex; align-items: center; justify-content: center; color: white; text-align: center; }
+-->
+<style>
+        body { font-family: sans-serif; margin: 0; line-height: 1.6; }
+        nav { background: #222; padding: 15px; text-align: center; }
+        nav a { color: white; margin: 0 10px; text-decoration: none; font-weight: bold; text-transform: uppercase; font-size: 11px; }
+        .container { padding: 40px; max-width: 900px; margin: auto; }
+        .box { border: 1px solid #ddd; padding: 20px; margin-bottom: 10px; border-radius: 5px; background: #f9f9f9; }
+        footer { background: #111; color: white; text-align: center; padding: 20px; margin-top: 50px; }
+    </style>
+</head>
+<body>
+ 
+	 </div>
+	
+
+    <div class="BMW">
+        <h3>Mecanica - review</h3>
+		<iframe width="560" height="315" src="https://www.youtube.com/embed/-9i6BEbjV0s?si=QVq7HqKYyNXSJCsI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        
+        
+		
+<script>
+let cart = [];
+
+const products = [
+    // Motor
+    { id: 1,  name: 'Biela do Motor',           price: 89,  category: 'Motor',   image: 'imagens/biela.webp' },
+    { id: 2,  name: 'Filtro de Ar Desportivo',  price: 45,  category: 'Motor',   image: 'imagens/filtro-de-ar-desportivo.webp' },
+    { id: 3,  name: 'Kit Correia Dentada',       price: 120, category: 'Motor',   image: 'imagens/kit-de-correia.webp' },
+    { id: 4,  name: 'Valvula de Admissao',       price: 55,  category: 'Motor',   image: 'imagens/valvula-admissao.webp' },
+    { id: 5,  name: 'Bomba de Combustovel',      price: 98,  category: 'Motor',   image: 'imagens/bomba_de_combustivel.jpg' },
+    { id: 6,  name: 'Radiador de agua',          price: 175, category: 'Motor',   image: 'imagens/radiador-de-agua.jfif' },
+    // Freios
+    { id: 7,  name: 'Pastilhas de Freio',        price: 38,  category: 'Freios',  image: 'imagens/pastilhas-de-freio.webp' },
+    { id: 8,  name: 'Disco de Travao Ventilado', price: 95,  category: 'Freios',  image: 'imagens/disco-de-travao.webp' },
+    { id: 9,  name: 'Kit de Freios',             price: 145, category: 'Freios',  image: 'imagens/kit-de-freios.webp' },
+    { id: 10, name: 'Cilindro de Roda',          price: 42,  category: 'Freios',  image: 'imagens/cilindro-de-roda.webp' },
+    { id: 11, name: 'Mangueira de Freio',        price: 28,  category: 'Freios',  image: 'imagens/mangueira-de-freio.webp' },
+    // El?trica
+    { id: 12, name: 'Alternador 90A',            price: 210, category: 'Eletrica', image: 'imagens/alternador.webp' },
+    { id: 13, name: 'Bateria Automotiva',        price: 130, category: 'Eletrica', image: 'imagens/bateria.webp' },
+    { id: 14, name: 'Bobina de Ignicao',         price: 65,  category: 'Eletrica', image: 'imagens/eurobrake-bobina-ignicao-.jpg' },
+    { id: 15, name: 'Motor de Partida',          price: 180, category: 'Eletrica', image: 'imagens/motor-de-partida.jfif' },
+    { id: 16, name: 'Sensor de Estacionamento', price: 75,  category: 'Eletrica', image: 'imagens/sensores-de-estacionamento-norauto.jpg' },
+    { id: 17, name: 'Lampada Super Branca',      price: 22,  category: 'Eletrica', image: 'imagens/lampada.webp' },
+];
+
+function displayProducts(list) {
+    let container = document.getElementById('products');
+    container.innerHTML = '';
+    list.forEach(p => {
+        container.innerHTML += `
+        <div class="product">
+            <img src="${p.image}" alt="${p.name}" onerror="this.style.background='#eee'">
+            <p><strong>${p.category}</strong></p>
+            <h3>${p.name}</h3>
+            <span class="price">${p.price}$</span>
+            <button class="add-btn" onclick="addToCart(${p.id})">ADICIONAR</button>
+        </div>`;
+    });
+}
+
+function addToCart(id) {
+    let product = products.find(p => p.id == id);
+    cart.push(product);
+    updateCart();
+    const badge = document.getElementById('cart-count');
+    badge.style.transform = "scale(1.2)";
+    setTimeout(() => badge.style.transform = "scale(1)", 200);
+}
+
+function updateCart() {
+    document.getElementById('cart-count').innerText = cart.length;
+    let itemsContainer = document.getElementById('cart-items');
+    itemsContainer.innerHTML = '';
+    let total = 0;
+    cart.forEach(p => {
+        total += p.price;
+        itemsContainer.innerHTML += `
+            <div class="cart-item">
+                <span>${p.name}</span>
+                <strong>${p.price}?</strong>
+            </div>`;
+    });
+    document.getElementById('total').innerText = total + '?';
+}
+
+function toggleCart() {
+    let c = document.getElementById('cartPopup');
+    c.style.display = (c.style.display === 'block') ? 'none' : 'block';
+}
+
+function checkout() {
+    if (cart.length === 0) { alert("O carrinho est? vazio!"); return; }
+    alert('Pedido processado com sucesso! O Rei das Pecas agradece.');
+    cart = [];
+    updateCart();
+    toggleCart();
+}
+
+function filterCategory(cat) {
+    if (cat === 'all') displayProducts(products);
+    else displayProducts(products.filter(p => p.category === cat));
+}
+
+function searchProducts() {
+    let term = document.getElementById('search').value.toLowerCase();
+    let filtered = products.filter(p => p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term));
+    displayProducts(filtered);
+}
+
+// Inicializa??o
+displayProducts(products);
+</script>
+
+</body>
+</html>
